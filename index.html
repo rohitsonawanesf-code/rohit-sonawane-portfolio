@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rohit Sonawane — Salesforce Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --indigo:#1e2a3a;
+  --indigo-light:#7b9eb8;
+  --pink:#c9a98a;
+  --cyan:#b8956a;
+  --amber:#d4af6e;
+  --bg:#0e0e0e;
+  --bg2:#141414;
+  --bg3:#1a1a1a;
+  --text:#f0ebe3;
+  --text-muted:#8a8276;
+  --border:rgba(212,175,110,.13);
+  --glow-pink:rgba(201,169,138,.22);
+  --glow-cyan:rgba(184,149,106,.22);
+  --glow-indigo:rgba(123,158,184,.18);
+  --glow-amber:rgba(212,175,110,.28);
+  --gold:#d4af6e;
+  --gold-light:#e8cfa0;
+  --rose:#c9a98a;
+  --slate:#7b9eb8;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--gold) var(--bg2)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold),var(--rose));border-radius:3px}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;cursor:none}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");opacity:1;pointer-events:none;z-index:1000}
+
+/* ── CURSOR ── */
+#cursor-dot{position:fixed;width:7px;height:7px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);box-shadow:0 0 10px var(--gold),0 0 18px rgba(212,175,110,.5);transition:transform .1s,background .2s}
+#cursor-ring{position:fixed;width:34px;height:34px;border:1px solid rgba(212,175,110,.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .18s cubic-bezier(.25,.46,.45,.94),width .2s,height .2s,border-color .2s;box-shadow:0 0 10px rgba(212,175,110,.15)}
+
+/* ── LOADER ── */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;transition:opacity .6s ease,visibility .6s ease}
+#loader.hidden{opacity:0;visibility:hidden}
+.loader-initials{font-family:'Syne',sans-serif;font-size:clamp(64px,12vw,110px);font-weight:800;background:linear-gradient(135deg,var(--gold-light),var(--gold),var(--rose),var(--slate));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmerText 2s linear infinite;background-size:300%}
+@keyframes shimmerText{0%{background-position:0%}100%{background-position:300%}}
+.loader-bar-wrap{width:200px;height:2px;background:rgba(255,255,255,.06);border-radius:9px;overflow:hidden}
+.loader-bar{height:100%;width:0;background:linear-gradient(90deg,var(--slate),var(--gold),var(--rose));border-radius:9px;animation:loadBar 2s ease forwards}
+@keyframes loadBar{0%{width:0}100%{width:100%}}
+.loader-label{font-size:13px;letter-spacing:.12em;color:var(--text-muted);text-transform:uppercase}
+
+/* ── CANVAS ── */
+#particle-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:0 5%;height:68px;display:flex;align-items:center;justify-content:space-between;background:rgba(14,14,14,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(212,175,110,.08);transform:translateY(-100%);animation:navSlide .7s .2s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes navSlide{to{transform:translateY(0)}}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;background:linear-gradient(90deg,var(--gold-light),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-.01em}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{text-decoration:none;color:var(--text-muted);font-size:14px;font-weight:500;letter-spacing:.03em;position:relative;transition:color .2s}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:linear-gradient(90deg,var(--gold),var(--rose));transition:width .3s ease}
+.nav-links a:hover{color:var(--text)}
+.nav-links a:hover::after{width:100%}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer}
+.hamburger span{width:24px;height:2px;background:var(--text);border-radius:2px;transition:.3s}
+.mobile-menu{display:none;position:fixed;top:68px;left:0;right:0;background:rgba(14,14,14,.97);backdrop-filter:blur(18px);padding:24px 5%;flex-direction:column;gap:20px;z-index:499;border-bottom:1px solid var(--border)}
+.mobile-menu.open{display:flex}
+.mobile-menu a{text-decoration:none;color:var(--text);font-size:16px;font-weight:500;padding:8px 0;border-bottom:1px solid var(--border)}
+
+/* ── SECTIONS ── */
+section{position:relative;z-index:1;padding:100px 5%}
+.section-tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+.section-tag::before{content:'';width:20px;height:1px;background:var(--gold)}
+h2.section-title{font-family:'Syne',sans-serif;font-size:clamp(32px,5vw,54px);font-weight:800;line-height:1.05;margin-bottom:56px}
+h2.section-title span{background:linear-gradient(135deg,var(--gold-light),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* ── HERO ── */
+#hero{min-height:100vh;display:flex;align-items:center;padding-top:100px}
+.hero-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;width:100%;max-width:1200px;margin:0 auto}
+.hero-left{display:flex;flex-direction:column;gap:24px}
+.avail-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(212,175,110,.07);border:1px solid rgba(212,175,110,.2);border-radius:99px;padding:6px 16px;width:fit-content;font-size:13px;color:var(--gold);font-weight:500}
+.avail-dot{width:7px;height:7px;background:var(--gold);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(212,175,110,.4)}50%{box-shadow:0 0 0 7px rgba(212,175,110,0)}}
+.hero-name{font-family:'Syne',sans-serif;font-size:clamp(38px,6.5vw,76px);font-weight:800;line-height:1;background:linear-gradient(120deg,#f5f0e8 20%,var(--gold-light) 50%,var(--rose) 75%,var(--slate) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:250%;animation:shimmerHero 6s linear infinite}
+@keyframes shimmerHero{0%{background-position:0%}100%{background-position:250%}}
+.hero-sub{font-size:clamp(16px,2.2vw,22px);color:var(--text-muted);font-weight:300;line-height:1.5;max-width:480px}
+.hero-sub strong{color:var(--gold-light);font-weight:600}
+.hero-ctas{display:flex;gap:16px;flex-wrap:wrap}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--gold),var(--rose));padding:13px 28px;border-radius:8px;font-weight:600;font-size:14px;color:#0e0e0e;text-decoration:none;transition:transform .2s,box-shadow .2s;border:none;cursor:pointer;letter-spacing:.02em}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(212,175,110,.3)}
+.btn-secondary{display:inline-flex;align-items:center;gap:8px;background:transparent;padding:12px 28px;border-radius:8px;font-weight:600;font-size:14px;color:var(--text-muted);text-decoration:none;border:1px solid var(--border);transition:border-color .2s,transform .2s,box-shadow .2s,color .2s;cursor:pointer}
+.btn-secondary:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px);box-shadow:0 8px 24px rgba(212,175,110,.12)}
+
+/* 3D Card */
+.hero-right{display:flex;justify-content:center;align-items:center;perspective:900px}
+.card-3d-wrap{position:relative;animation:float3d 6s ease-in-out infinite}
+@keyframes float3d{0%,100%{transform:rotateY(-8deg) rotateX(4deg) translateY(0)}50%{transform:rotateY(8deg) rotateX(-4deg) translateY(-16px)}}
+.card-3d{background:linear-gradient(135deg,rgba(30,42,58,.5),rgba(20,20,20,.95));border:1px solid rgba(212,175,110,.15);border-radius:20px;padding:44px 36px;width:300px;text-align:center;backdrop-filter:blur(20px);position:relative;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.6)}
+.card-3d::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(212,175,110,.04) 0%,transparent 60%);pointer-events:none}
+.card-glow{position:absolute;width:180px;height:180px;background:radial-gradient(circle,rgba(212,175,110,.15),transparent 70%);border-radius:50%;top:-50px;right:-30px;animation:orbMove 8s ease-in-out infinite}
+@keyframes orbMove{0%,100%{transform:translate(0,0)}50%{transform:translate(-20px,30px)}}
+.card-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--rose));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:26px;color:#0e0e0e;margin:0 auto 20px;position:relative;z-index:1}
+.spin-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100px;height:100px;border:1px dashed rgba(212,175,110,.3);border-radius:50%;animation:spinRing 12s linear infinite}
+@keyframes spinRing{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.card-role{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--gold-light);margin-bottom:6px}
+.card-company{font-size:13px;color:var(--text-muted);margin-bottom:28px}
+.card-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border-top:1px solid rgba(212,175,110,.1);padding-top:24px}
+.stat{display:flex;flex-direction:column;gap:4px}
+.stat-num{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;background:linear-gradient(135deg,var(--gold-light),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em}
+
+/* ── SKILLS ── */
+#skills{background:var(--bg2)}
+.skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.skill-bars{display:flex;flex-direction:column;gap:24px}
+.skill-item{}
+.skill-header{display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px;font-weight:500}
+.skill-pct{color:var(--text-muted);font-size:13px}
+.skill-track{height:6px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden}
+.skill-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--slate),var(--gold));transition:width 1.2s cubic-bezier(.25,.46,.45,.94);position:relative;overflow:hidden}
+.skill-fill.active{background:linear-gradient(90deg,var(--slate),var(--gold))}
+.skill-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(-100%);transition:none}
+.skill-fill.shimmer::after{animation:shimmerBar .8s ease .1s forwards}
+@keyframes shimmerBar{to{transform:translateX(100%)}}
+.tech-cloud{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
+.tech-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 15px;border-radius:6px;font-size:13px;font-weight:500;border:1px solid rgba(212,175,110,.12);background:rgba(212,175,110,.04);color:var(--text-muted);transition:transform .25s,color .2s,border-color .2s,box-shadow .2s;cursor:default}
+.tech-chip:hover{transform:translateY(-4px);color:var(--gold-light);border-color:rgba(212,175,110,.35);box-shadow:0 8px 20px rgba(212,175,110,.1)}
+
+/* ── EXPERIENCE ── */
+#experience{}
+.timeline{position:relative;padding-left:32px}
+.timeline::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;background:linear-gradient(180deg,var(--gold),var(--rose),var(--slate),transparent)}
+.tl-item{position:relative;margin-bottom:48px;opacity:0;transform:translateX(-30px);transition:opacity .6s ease,transform .6s ease}
+.tl-item.visible{opacity:1;transform:translateX(0)}
+.tl-dot{position:absolute;left:-38px;top:8px;width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--rose));box-shadow:0 0 10px rgba(212,175,110,.3)}
+.tl-card{background:var(--bg3);border:1px solid rgba(212,175,110,.1);border-radius:14px;padding:28px;transition:transform .3s,box-shadow .3s,border-color .3s}
+.tl-card:hover{transform:translateX(8px);box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 0 1px rgba(212,175,110,.2);border-color:rgba(212,175,110,.25)}
+.tl-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.tl-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700}
+.tl-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:4px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.badge-current{background:rgba(212,175,110,.08);color:var(--gold);border:1px solid rgba(212,175,110,.2)}
+.badge-prev{background:rgba(123,158,184,.08);color:var(--slate);border:1px solid rgba(123,158,184,.2)}
+.tl-company{font-size:14px;font-weight:600;color:var(--gold-light);margin-bottom:4px}
+.tl-date{font-size:12px;color:var(--text-muted);margin-bottom:16px;display:flex;align-items:center;gap:6px}
+.tl-date::before{content:'';width:12px;height:1px;background:var(--text-muted)}
+.tl-desc{font-size:14px;line-height:1.75;color:var(--text-muted);margin-bottom:16px}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:4px 10px;border-radius:4px;font-size:11px;font-weight:600;background:rgba(212,175,110,.06);color:var(--gold);border:1px solid rgba(212,175,110,.15)}
+
+/* ── PROJECTS ── */
+#projects{background:var(--bg2)}
+.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.proj-card{background:var(--bg3);border:1px solid rgba(212,175,110,.1);border-radius:16px;padding:32px;position:relative;overflow:hidden;opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease}
+.proj-card.visible{opacity:1;transform:translateY(0)}
+.proj-card::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:2px;background:linear-gradient(90deg,var(--slate),var(--gold),var(--rose));transition:left .5s ease}
+.proj-card:hover{transform:translateY(-6px);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.proj-card:hover::before{left:0}
+.proj-emoji{font-size:32px;margin-bottom:16px}
+.proj-name{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin-bottom:10px;color:var(--text)}
+.proj-desc{font-size:13px;line-height:1.75;color:var(--text-muted);margin-bottom:20px}
+.proj-tags{display:flex;flex-wrap:wrap;gap:6px}
+.proj-tag{padding:3px 10px;border-radius:4px;font-size:11px;font-weight:500;background:rgba(123,158,184,.07);color:var(--slate);border:1px solid rgba(123,158,184,.18)}
+
+/* ── EDUCATION ── */
+#education{}
+.edu-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:48px}
+.edu-card{background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:28px;transition:transform .3s,box-shadow .3s;opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease}
+.edu-card.visible{opacity:1;transform:translateY(0)}
+.edu-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.edu-icon{font-size:32px;margin-bottom:12px}
+.edu-degree{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin-bottom:6px}
+.edu-school{font-size:14px;color:var(--indigo-light);font-weight:500;margin-bottom:4px}
+.edu-year{font-size:13px;color:var(--text-muted)}
+
+/* ── MARQUEE ── */
+.marquee-wrap{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:16px 0;margin:40px 0;background:rgba(255,255,255,.01)}
+.marquee-track{display:flex;gap:64px;animation:marquee 20s linear infinite;width:max-content}
+.marquee-track:hover{animation-play-state:paused}
+.marquee-item{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);white-space:nowrap;display:flex;align-items:center;gap:20px}
+.marquee-item::after{content:'◆';color:var(--gold);font-size:8px;opacity:.6}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ── CONTACT ── */
+#contact{background:var(--bg2)}
+.contact-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;max-width:900px;margin:0 auto}
+.contact-cards{display:flex;flex-direction:column;gap:16px}
+.contact-card{display:flex;align-items:center;gap:16px;background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:18px 22px;transition:transform .25s,box-shadow .25s,border-color .25s;opacity:0;transform:translateX(-20px);transition:opacity .5s ease,transform .5s ease}
+.contact-card.visible{opacity:1;transform:translateX(0)}
+.contact-card:hover{transform:translateX(6px);box-shadow:0 8px 24px rgba(0,0,0,.3);border-color:rgba(212,175,110,.25)}
+.cc-icon{width:42px;height:42px;border-radius:8px;background:rgba(212,175,110,.07);border:1px solid rgba(212,175,110,.15);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.cc-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
+.cc-value{font-size:14px;font-weight:500}
+.contact-avatar-wrap{display:flex;justify-content:center;align-items:center}
+.ripple-avatar{position:relative;width:160px;height:160px}
+.ripple{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(212,175,110,.25);animation:rippleOut 3s ease-out infinite;opacity:0}
+.ripple:nth-child(1){width:160px;height:160px;animation-delay:0s}
+.ripple:nth-child(2){width:200px;height:200px;animation-delay:.8s}
+.ripple:nth-child(3){width:240px;height:240px;animation-delay:1.6s}
+@keyframes rippleOut{0%{opacity:.4;transform:translate(-50%,-50%) scale(.8)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.2)}}
+.avatar-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--rose));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:30px;color:#0e0e0e;z-index:1;box-shadow:0 0 30px rgba(212,175,110,.25)}
+
+/* ── FOOTER ── */
+footer{padding:32px 5%;text-align:center;border-top:1px solid var(--border);font-size:13px;color:var(--text-muted);position:relative;z-index:1}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-30px);transition:opacity .7s ease,transform .7s ease}
+.reveal-left.visible{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(30px);transition:opacity .7s ease,transform .7s ease}
+.reveal-right.visible{opacity:1;transform:translateX(0)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .hero-inner,.skills-grid,.contact-inner,.edu-grid{grid-template-columns:1fr}
+  .projects-grid{grid-template-columns:1fr 1fr}
+  .hero-right{order:-1}
+  .card-3d{width:260px}
+}
+@media(max-width:600px){
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  section{padding:80px 5%}
+  .projects-grid{grid-template-columns:1fr}
+  .hero-ctas{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-initials">RS</div>
+  <div>
+    <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  </div>
+  <div class="loader-label">Loading Portfolio…</div>
+</div>
+
+<!-- PARTICLE CANVAS -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Rohit Sonawane</div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#hero" class="mob-link">Home</a>
+  <a href="#skills" class="mob-link">Skills</a>
+  <a href="#experience" class="mob-link">Experience</a>
+  <a href="#projects" class="mob-link">Projects</a>
+  <a href="#education" class="mob-link">Education</a>
+  <a href="#contact" class="mob-link">Contact</a>
+</div>
+
+<!-- ════════════════════ HERO ════════════════════ -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="avail-tag reveal"><span class="avail-dot"></span> Available for Opportunities</div>
+      <h1 class="hero-name reveal">Rohit<br>Sonawane</h1>
+      <p class="hero-sub reveal">
+        <strong>Salesforce Developer</strong> with 3+ years building scalable CRM solutions.
+        Apex · LWC · REST APIs · Flow Automation — turning complex business needs into elegant cloud solutions.
+      </p>
+      <div class="hero-ctas reveal">
+        <a href="#contact" class="btn-primary">✉ Get In Touch</a>
+        <a href="#projects" class="btn-secondary">⚡ View Projects</a>
+      </div>
+    </div>
+    <div class="hero-right reveal-right">
+      <div class="card-3d-wrap">
+        <div class="spin-ring"></div>
+        <div class="card-glow"></div>
+        <div class="card-3d">
+          <div class="card-avatar">RS</div>
+          <div class="card-role">Salesforce Developer</div>
+          <div class="card-company">Belatrix Consultancy Services</div>
+          <div class="card-stats">
+            <div class="stat"><span class="stat-num">3+</span><span class="stat-label">Years Exp.</span></div>
+            <div class="stat"><span class="stat-num">2</span><span class="stat-label">Key Projects</span></div>
+            <div class="stat"><span class="stat-num">40%</span><span class="stat-label">Ops Saved</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ SKILLS ════════════════════ -->
+<section id="skills">
+  <div class="section-tag reveal">Expertise</div>
+  <h2 class="section-title reveal">Technical <span>Skills</span></h2>
+  <div class="skills-grid">
+    <div class="skill-bars reveal-left">
+      <div class="skill-item">
+        <div class="skill-header"><span>Apex Programming</span><span class="skill-pct">92%</span></div>
+        <div class="skill-track"><div class="skill-fill" data-pct="92"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header"><span>Lightning Web Components (LWC)</span><span class="skill-pct">88%</span></div>
+        <div class="skill-track"><div class="skill-fill" data-pct="88"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header"><span>SOQL / SOSL</span><span class="skill-pct">90%</span></div>
+        <div class="skill-track"><div class="skill-fill" data-pct="90"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header"><span>Salesforce Integrations (REST/SOAP)</span><span class="skill-pct">85%</span></div>
+        <div class="skill-track"><div class="skill-fill" data-pct="85"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header"><span>Automation (Flows, Triggers, Batch Apex)</span><span class="skill-pct">87%</span></div>
+        <div class="skill-track"><div class="skill-fill" data-pct="87"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header"><span>Salesforce Data Modeling</span><span class="skill-pct">83%</span></div>
+        <div class="skill-track"><div class="skill-fill" data-pct="83"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header"><span>Aura Components</span><span class="skill-pct">80%</span></div>
+        <div class="skill-track"><div class="skill-fill" data-pct="80"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header"><span>Visualforce Pages</span><span class="skill-pct">78%</span></div>
+        <div class="skill-track"><div class="skill-fill" data-pct="78"></div></div>
+      </div>
+    </div>
+    <div class="tech-cloud reveal-right">
+      <div class="tech-chip">⚡ Apex</div>
+      <div class="tech-chip">🧩 LWC</div>
+      <div class="tech-chip">🌩 Aura</div>
+      <div class="tech-chip">🔍 SOQL</div>
+      <div class="tech-chip">🔎 SOSL</div>
+      <div class="tech-chip">🔗 REST API</div>
+      <div class="tech-chip">🔌 SOAP API</div>
+      <div class="tech-chip">☁ Salesforce CLI</div>
+      <div class="tech-chip">💻 VS Code</div>
+      <div class="tech-chip">📋 JIRA</div>
+      <div class="tech-chip">🛠 Service Cloud</div>
+      <div class="tech-chip">💼 Sales Cloud</div>
+      <div class="tech-chip">⚙ Flow Builder</div>
+      <div class="tech-chip">🔄 Batch Apex</div>
+      <div class="tech-chip">📦 Change Sets</div>
+      <div class="tech-chip">🗃 Bulk API</div>
+      <div class="tech-chip">🔐 Sharing Rules</div>
+      <div class="tech-chip">📊 Dashboards</div>
+      <div class="tech-chip">📐 Data Modeling</div>
+      <div class="tech-chip">🧪 Unit Testing</div>
+      <div class="tech-chip">🏗 OWD</div>
+      <div class="tech-chip">🔑 Permission Sets</div>
+      <div class="tech-chip">📝 Visualforce</div>
+      <div class="tech-chip">🔁 Queueable Apex</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ EXPERIENCE ════════════════════ -->
+<section id="experience">
+  <div class="section-tag reveal">Career</div>
+  <h2 class="section-title reveal">Work <span>Experience</span></h2>
+
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span class="marquee-item">Belatrix Consultancy Services</span>
+      <span class="marquee-item">Logistics Operations Platform</span>
+      <span class="marquee-item">Healthcare Distribution Platform</span>
+      <span class="marquee-item">Salesforce Service Cloud</span>
+      <span class="marquee-item">REST API Integrations</span>
+      <span class="marquee-item">Lightning Web Components</span>
+      <span class="marquee-item">Belatrix Consultancy Services</span>
+      <span class="marquee-item">Logistics Operations Platform</span>
+      <span class="marquee-item">Healthcare Distribution Platform</span>
+      <span class="marquee-item">Salesforce Service Cloud</span>
+      <span class="marquee-item">REST API Integrations</span>
+      <span class="marquee-item">Lightning Web Components</span>
+    </div>
+  </div>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-card">
+        <div class="tl-top">
+          <span class="tl-title">Salesforce Developer</span>
+          <span class="tl-badge badge-current">● Current</span>
+        </div>
+        <div class="tl-company">Belatrix Consultancy Services Pvt Ltd.</div>
+        <div class="tl-date">Feb 2023 – Present · Pune, India</div>
+        <div class="tl-desc">
+          Developed scalable Salesforce solutions using Apex, LWC, and Flows to streamline core business processes and boost user productivity. Supported system integrations with REST APIs and improved platform performance through clean, efficient, and secure code. Collaborated with stakeholders to deliver reliable, high-quality enhancements strengthening overall system efficiency.
+        </div>
+        <div class="chip-row">
+          <span class="chip">Apex</span>
+          <span class="chip">LWC</span>
+          <span class="chip">Flows</span>
+          <span class="chip">REST API</span>
+          <span class="chip">SOQL</span>
+          <span class="chip">Visualforce</span>
+          <span class="chip">Change Sets</span>
+          <span class="chip">Security Model</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ PROJECTS ════════════════════ -->
+<section id="projects">
+  <div class="section-tag reveal">Portfolio</div>
+  <h2 class="section-title reveal">Featured <span>Projects</span></h2>
+  <div class="projects-grid">
+
+    <div class="proj-card">
+      <div class="proj-emoji">🚛</div>
+      <div class="proj-name">Logistics Operations Platform (LOP)</div>
+      <div class="proj-desc">End-to-end Logistics Operations Management System on Salesforce to streamline freight, shipment, and warehouse operations. Real-time shipment tracking, dynamic freight quotation, SLA monitoring, and carrier integrations. Reduced manual operational effort by 40%.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">Salesforce Service Cloud</span>
+        <span class="proj-tag">LWC</span>
+        <span class="proj-tag">Apex</span>
+        <span class="proj-tag">REST API</span>
+        <span class="proj-tag">Scheduled Flows</span>
+        <span class="proj-tag">Apex Triggers</span>
+        <span class="proj-tag">OWD &amp; Sharing</span>
+        <span class="proj-tag">Oct 2024 – Present</span>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-emoji">🏥</div>
+      <div class="proj-name">Healthcare Customer &amp; Distribution Platform</div>
+      <div class="proj-desc">Salesforce Sales Cloud solution for a pharmaceutical company managing hospitals, distributors, pharmacies, and doctors. Centralizes customer data, automates sales workflows, integrates with ERP and partner systems, and provides real-time distribution insights.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">Salesforce Sales Cloud</span>
+        <span class="proj-tag">Bulk API</span>
+        <span class="proj-tag">Batch Apex</span>
+        <span class="proj-tag">Queueable Apex</span>
+        <span class="proj-tag">REST API</span>
+        <span class="proj-tag">Territory Mgmt</span>
+        <span class="proj-tag">Feb 2023 – Sep 2024</span>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-emoji">📊</div>
+      <div class="proj-name">Customer Relationship View</div>
+      <div class="proj-desc">Centralized Salesforce Customer Relationship View to unify customer information, automate marketing processes, enable business intelligence, and track sales opportunities — improving conversion rates and client communication efficiency.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">Salesforce CRM</span>
+        <span class="proj-tag">Accounts</span>
+        <span class="proj-tag">Contacts</span>
+        <span class="proj-tag">Opportunities</span>
+        <span class="proj-tag">Leads</span>
+        <span class="proj-tag">Reports &amp; Dashboards</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ════════════════════ EDUCATION ════════════════════ -->
+<section id="education">
+  <div class="section-tag reveal">Academic</div>
+  <h2 class="section-title reveal">Education &amp; <span>Certifications</span></h2>
+  <div class="edu-grid">
+    <div class="edu-card">
+      <div class="edu-icon">🎓</div>
+      <div class="edu-degree">Master in Computer Applications (MCA)</div>
+      <div class="edu-school">Dr. D.Y. Patil Institute of Technology</div>
+      <div class="edu-year">📅 Completed August 2022</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-icon">📚</div>
+      <div class="edu-degree">Bachelor in Computer Applications (BCA)</div>
+      <div class="edu-school">Ashoka Center for Business &amp; Computer Studies</div>
+      <div class="edu-year">📅 Completed April 2020</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ CONTACT ════════════════════ -->
+<section id="contact">
+  <div class="section-tag reveal" style="margin:0 auto 16px;display:flex;justify-content:center">Contact</div>
+  <h2 class="section-title reveal" style="text-align:center">Let's <span>Connect</span></h2>
+  <div class="contact-inner">
+    <div class="contact-cards">
+      <div class="contact-card">
+        <div class="cc-icon">📧</div>
+        <div><div class="cc-label">Email</div><div class="cc-value">rohitsonawanesf@gmail.com</div></div>
+      </div>
+      <div class="contact-card">
+        <div class="cc-icon">📱</div>
+        <div><div class="cc-label">Phone</div><div class="cc-value">+91-9657596488</div></div>
+      </div>
+      <div class="contact-card">
+        <div class="cc-icon">📍</div>
+        <div><div class="cc-label">Location</div>        <div class="cc-value">Pune, Maharashtra, India</div></div>
+      </div>
+      <div class="contact-card">
+        <div class="cc-icon">✅</div>
+        <div><div class="cc-label">Status</div><div class="cc-value">Available for Opportunities</div></div>
+      </div>
+    </div>
+    <div class="contact-avatar-wrap">
+      <div class="ripple-avatar">
+        <div class="ripple"></div>
+        <div class="ripple"></div>
+        <div class="ripple"></div>
+        <div class="avatar-center">RS</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Crafted with ❤ by <strong>Rohit Sonawane</strong> · Salesforce Developer · 2024</p>
+</footer>
+
+<script>
+/* ── LOADER ── */
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('hidden');
+  },2200);
+});
+
+/* ── CUSTOM CURSOR ── */
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  dot.style.left=mx+'px'; dot.style.top=my+'px';
+});
+(function lerpRing(){
+  rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(lerpRing);
+})();
+document.querySelectorAll('a,button,.proj-card,.tl-card,.edu-card,.contact-card,.tech-chip').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    dot.style.transform='translate(-50%,-50%) scale(1.8)';
+    ring.style.width='52px'; ring.style.height='52px';
+    ring.style.borderColor='rgba(212,175,110,.6)';
+  });
+  el.addEventListener('mouseleave',()=>{
+    dot.style.transform='translate(-50%,-50%) scale(1)';
+    ring.style.width='34px'; ring.style.height='34px';
+    ring.style.borderColor='rgba(212,175,110,.5)';
+  });
+});
+
+/* ── HAMBURGER ── */
+const ham = document.getElementById('hamburger');
+const mob = document.getElementById('mobile-menu');
+ham.addEventListener('click',()=>mob.classList.toggle('open'));
+document.querySelectorAll('.mob-link').forEach(l=>l.addEventListener('click',()=>mob.classList.remove('open')));
+
+/* ── PARTICLE CANVAS ── */
+const canvas=document.getElementById('particle-canvas');
+const ctx=canvas.getContext('2d');
+const colors=['#d4af6e','#c9a98a','#7b9eb8','#b8956a','#e8cfa0'];
+let W,H,particles=[];
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();
+window.addEventListener('resize',()=>{resize();init()});
+
+function Particle(){
+  this.x=Math.random()*W;
+  this.y=Math.random()*H;
+  this.vx=(Math.random()-.5)*.4;
+  this.vy=(Math.random()-.5)*.4;
+  this.r=Math.random()*2+.8;
+  this.color=colors[Math.floor(Math.random()*colors.length)];
+  this.alpha=Math.random()*.5+.2;
+}
+Particle.prototype.update=function(){
+  this.x+=this.vx; this.y+=this.vy;
+  if(this.x<0||this.x>W)this.vx*=-1;
+  if(this.y<0||this.y>H)this.vy*=-1;
+};
+function init(){
+  const n=Math.floor(W*H/14000);
+  particles=[];
+  for(let i=0;i<n;i++)particles.push(new Particle());
+}
+init();
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(p=>{
+    p.update();
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.color;
+    ctx.globalAlpha=p.alpha;
+    ctx.fill();
+  });
+  const maxDist=120;
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x;
+      const dy=particles[i].y-particles[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<maxDist){
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x,particles[i].y);
+        ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.strokeStyle=particles[i].color;
+        ctx.globalAlpha=(1-d/maxDist)*.12;
+        ctx.lineWidth=.8;
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.globalAlpha=1;
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* ── SCROLL REVEAL ── */
+const revealEls=document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.tl-item,.proj-card,.edu-card,.contact-card');
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const el=e.target;
+      // stagger siblings
+      const siblings=[...el.parentElement.children];
+      const idx=siblings.indexOf(el);
+      el.style.transitionDelay=(idx*0.08)+'s';
+      el.classList.add('visible');
+      observer.unobserve(el);
+    }
+  });
+},{threshold:.15});
+revealEls.forEach(el=>observer.observe(el));
+
+/* ── SKILL BARS ── */
+const fills=document.querySelectorAll('.skill-fill');
+const barObserver=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const el=e.target;
+      const pct=el.getAttribute('data-pct');
+      el.style.width=pct+'%';
+      setTimeout(()=>el.classList.add('shimmer'),1300);
+      barObserver.unobserve(el);
+    }
+  });
+},{threshold:.5});
+fills.forEach(f=>barObserver.observe(f));
+</script>
+</body>
+</html>
